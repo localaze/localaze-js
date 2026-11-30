@@ -4,13 +4,13 @@
   "description": "React binding for Localaze: a provider and hooks that re-render on locale change and over-the-air updates.",
   "license": "MIT",
   "author": "Sharabiddin Ahmayev",
-  "homepage": "https://github.com/localaze/localaze-react-native#readme",
+  "homepage": "https://github.com/localaze/localaze-js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/localaze/localaze-react-native.git",
+    "url": "git+https://github.com/localaze/localaze-js.git",
     "directory": "packages/react"
   },
-  "bugs": "https://github.com/localaze/localaze-react-native/issues",
+  "bugs": "https://github.com/localaze/localaze-js/issues",
   "keywords": [
     "localaze",
     "i18n",
