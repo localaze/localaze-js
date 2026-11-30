@@ -1,0 +1,30 @@
+{
+  "name": "localaze-expo-example",
+  "version": "0.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@localaze/core": "0.1.0",
+    "@localaze/react-native": "0.1.0",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.0",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3",
+    "@localaze/generator": "0.1.0"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "generate": "localaze-generate --manifest ../../contract/fixtures/manifest.json --catalogs ../../contract/fixtures/catalogs --out src/localaze.g.ts --assets assets/localaze",
+    "verify-generated": "node ./verify-generated.mjs",
+    "typecheck": "tsc --noEmit",
+    "stub-server": "dart run ../../contract/stub-server/serve.dart --port 8787"
+  },
+  "private": true
+}
