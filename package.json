@@ -15,7 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "conformance": "node scripts/check-conformance.mjs",
-    "verify": "npm run conformance && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run conformance && npm run build && npm run typecheck && npm test"
   },
   "engines": {
     "node": ">=22"

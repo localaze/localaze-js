@@ -60,14 +60,16 @@ jobs:
       - name: Every conformance case has a test
         run: npm run conformance
 
+      # First, because the example typechecks against the built packages, the
+      # way an app does.
+      - name: Build
+        run: npm run build
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Test
         run: npm test
-
-      - name: Build
-        run: npm run build
 
       - name: The example's generated files are current
         working-directory: examples/expo-app
