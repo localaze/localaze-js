@@ -1,0 +1,61 @@
+# A version tag publishes the four packages to npm, with provenance, through
+# npm's trusted publishing: no npm token is stored here. Each package on
+# npmjs.com names this repository and this workflow as its trusted publisher.
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    name: npm and GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: The tag is on main, and every manifest and changelog agrees with it
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          for pkg in core react react-native generator; do
+            v=$(node -p "require('./packages/$pkg/package.json').version")
+            [ "$v" = "$GITHUB_REF_NAME" ] || { echo "::error::@localaze/$pkg is at $v, not $GITHUB_REF_NAME"; exit 1; }
+          done
+          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" packages/*/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Test and build
+        run: |
+          npm ci
+          npm run verify
+
+      # In dependency order, so each package's dependencies are on npm first.
+      # Trusted publishing needs no token. NPM_TOKEN exists only for the very
+      # first release, before npm lets a trusted publisher be configured
+      # (contract/RELEASING.md); with it unset, npm uses the OIDC token.
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for pkg in core react react-native generator; do
+            (cd packages/$pkg && npm publish --access public --provenance)
+          done
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

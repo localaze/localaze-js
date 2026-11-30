@@ -1,0 +1,83 @@
+# Every pull request and every push to main runs the whole suite against the
+# contract pinned at contract/. localaze-contract also calls this workflow with
+# a proposed contract commit, so a contract change shows what it would break
+# here before it merges.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      contract-ref:
+        description: A localaze-contract commit to test against instead of the pinned one
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Named for this repository: in a call from localaze-contract, github.repository
+  # is the caller's, and the SDKs would cancel one another.
+  group: ci-react-native-${{ github.ref }}-${{ inputs.contract-ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: Runtime, bindings, generator (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      # Named explicitly: when another repository calls this workflow, a bare
+      # checkout would fetch the caller.
+      - uses: actions/checkout@v7
+        with:
+          repository: localaze/localaze-react-native
+          ref: ${{ inputs.contract-ref && 'main' || '' }}
+          submodules: recursive
+
+      - name: Use the proposed contract
+        if: inputs.contract-ref
+        run: |
+          git -C contract fetch --depth 1 origin "${{ inputs.contract-ref }}"
+          git -C contract checkout --quiet FETCH_HEAD
+          echo "Testing against contract $(git -C contract rev-parse --short HEAD)"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Every conformance case has a test
+        run: npm run conformance
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: The example's generated files are current
+        working-directory: examples/expo-app
+        run: npm run verify-generated
+
+      - name: The packages pack as published
+        run: |
+          for pkg in core react react-native generator; do
+            (cd packages/$pkg && npm pack --dry-run --json > /dev/null)
+          done
+          for pkg in core react react-native; do
+            npx --yes @arethetypeswrong/cli --pack packages/$pkg --profile node16
+          done
