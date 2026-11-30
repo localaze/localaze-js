@@ -22,7 +22,7 @@ permissions:
 concurrency:
   # Named for this repository: in a call from localaze-contract, github.repository
   # is the caller's, and the SDKs would cancel one another.
-  group: ci-react-native-${{ github.ref }}-${{ inputs.contract-ref }}
+  group: ci-js-${{ github.ref }}-${{ inputs.contract-ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
       # checkout would fetch the caller.
       - uses: actions/checkout@v7
         with:
-          repository: localaze/localaze-react-native
+          repository: localaze/localaze-js
           ref: ${{ inputs.contract-ref && 'main' || '' }}
           submodules: recursive
 
@@ -71,15 +71,16 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: The example's generated files are current
-        working-directory: examples/expo-app
-        run: npm run verify-generated
+      - name: The examples' generated files are current
+        run: |
+          (cd examples/expo-app && npm run verify-generated)
+          (cd examples/web-app && npm run verify-generated)
 
       - name: The packages pack as published
         run: |
-          for pkg in core react react-native generator; do
+          for pkg in core react react-native web generator; do
             (cd packages/$pkg && npm pack --dry-run --json > /dev/null)
           done
-          for pkg in core react react-native; do
+          for pkg in core react react-native web; do
             npx --yes @arethetypeswrong/cli --pack packages/$pkg --profile node16
           done

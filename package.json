@@ -1,5 +1,5 @@
 {
-  "name": "localaze-react-native-workspace",
+  "name": "localaze-js-workspace",
   "private": true,
   "description": "Localaze SDK for React Native and React: the runtime, the bindings and the generator",
   "license": "MIT",
@@ -7,8 +7,10 @@
     "packages/core",
     "packages/react",
     "packages/react-native",
+    "packages/web",
     "packages/generator",
-    "examples/expo-app"
+    "examples/expo-app",
+    "examples/web-app"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

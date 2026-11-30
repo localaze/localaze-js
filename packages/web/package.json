@@ -1,0 +1,85 @@
+{
+  "name": "@localaze/web",
+  "version": "0.1.0",
+  "description": "Localaze in the browser: a localStorage cache, a refresh when the page comes back into view, and the browser's language. Framework-agnostic.",
+  "license": "MIT",
+  "author": "Sharabiddin Ahmayev",
+  "homepage": "https://github.com/localaze/localaze-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/localaze/localaze-js.git",
+    "directory": "packages/web"
+  },
+  "bugs": "https://github.com/localaze/localaze-js/issues",
+  "keywords": [
+    "localaze",
+    "i18n",
+    "localization",
+    "web",
+    "browser",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "source": "./src/index.ts",
+  "main": "./lib/commonjs/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/commonjs/src/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": {
+        "types": "./lib/typescript/module/src/index.d.ts",
+        "default": "./lib/module/index.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/src/index.d.ts",
+        "default": "./lib/commonjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "lib",
+    "!**/__tests__",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "bob build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@localaze/core": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "commonjs",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  }
+}

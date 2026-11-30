@@ -1,0 +1,24 @@
+{
+  "name": "localaze-web-example",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5180",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5180",
+    "typecheck": "tsc --noEmit",
+    "generate": "node ../../packages/generator/lib/bin.js --manifest ../../contract/fixtures/manifest.json --catalogs ../../contract/fixtures/catalogs --out src/localaze.g.ts --assets assets/localaze",
+    "verify-generated": "node ./verify-generated.mjs",
+    "stub-server": "dart run ../../contract/stub-server/serve.dart --port 8787"
+  },
+  "dependencies": {
+    "@localaze/core": "0.1.0",
+    "@localaze/web": "0.1.0"
+  },
+  "devDependencies": {
+    "@localaze/generator": "0.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0"
+  }
+}

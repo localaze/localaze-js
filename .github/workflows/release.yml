@@ -1,4 +1,4 @@
-# A version tag publishes the four packages to npm, with provenance, through
+# A version tag publishes the five packages to npm, with provenance, through
 # npm's trusted publishing: no npm token is stored here. Each package on
 # npmjs.com names this repository and this workflow as its trusted publisher.
 name: Release
@@ -26,7 +26,7 @@ jobs:
       - name: The tag is on main, and every manifest and changelog agrees with it
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
-          for pkg in core react react-native generator; do
+          for pkg in core react react-native web generator; do
             v=$(node -p "require('./packages/$pkg/package.json').version")
             [ "$v" = "$GITHUB_REF_NAME" ] || { echo "::error::@localaze/$pkg is at $v, not $GITHUB_REF_NAME"; exit 1; }
           done
@@ -51,7 +51,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          for pkg in core react react-native generator; do
+          for pkg in core react react-native web generator; do
             (cd packages/$pkg && npm publish --access public --provenance)
           done
 

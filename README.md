@@ -1,6 +1,6 @@
-# Localaze for React Native and React
+# Localaze for JavaScript
 
-Typed, over-the-air translations for React Native and React apps. A translation is a typed accessor that the compiler checks, a plural message cannot be called without its count, and a translation outage can never crash the app.
+Typed, over-the-air translations for web pages, React and React Native apps. A translation is a typed accessor that the compiler checks, a plural message cannot be called without its count, and a translation outage can never crash the app.
 
 ```tsx
 const t = useT();
@@ -9,26 +9,34 @@ const t = useT();
 t.inboxUnread({})                            // compile error: count is required
 ```
 
-Pure JavaScript: it works in Expo Go and needs no native build. MIT licensed.
+Pure JavaScript: it works in any browser, in Expo Go, and needs no native build. MIT licensed.
 
 | Package | What it is |
 |---|---|
 | [`@localaze/react-native`](packages/react-native) | The one to install in a React Native or Expo app. Everything below, plus an AsyncStorage cache, a refresh when the app returns from the background, and the device locale |
-| [`@localaze/react`](packages/react) | Provider and hooks for React on the web, re-rendering when the locale changes or a catalog is applied |
+| [`@localaze/web`](packages/web) | The one to install in a web page, with any framework or none: a `localStorage` cache, a refresh when the tab comes back into view, and the browser's language |
+| [`@localaze/react`](packages/react) | Provider and hooks for React, re-rendering when the locale changes or a catalog is applied. With `@localaze/web` on the web |
 | [`@localaze/core`](packages/core) | The runtime, with no platform dependency: fetching, checking, caching and rendering catalogs. Generated code imports it |
 | [`@localaze/generator`](packages/generator) | `npx localaze-generate`: writes the typed accessors from a published release |
 
-**Requires** React Native 0.74+ or React 18+, TypeScript 5+ for the generated file, and Node 22+ to run the generator.
+**Requires** a browser with `fetch` (every current one), React Native 0.74+ or React 18+ where used, TypeScript 5+ for the generated file, and Node 22+ to run the generator.
 
 ## Install
 
 ```sh
+# a web page
+npm install @localaze/web @localaze/core
+npm install @localaze/react          # if it is a React app
+
+# React Native or Expo
 npm install @localaze/react-native @localaze/core
 npx expo install @react-native-async-storage/async-storage   # optional: keeps updates across launches
 npm install --save-dev @localaze/generator
 ```
 
 Without AsyncStorage everything works, and an update lasts until the app closes.
+
+Every app: `npm install --save-dev @localaze/generator`.
 
 ## Generate
 
@@ -49,7 +57,7 @@ This writes `src/localaze.g.ts`, with one typed accessor per key, and `assets/lo
 
 Add `src/localaze.g.ts` to `.prettierignore` and your linter's ignore list: it is generated, deterministic, and reviewed as a diff.
 
-## Use
+## Use in React Native
 
 ```tsx
 import {
@@ -87,7 +95,48 @@ On mount the provider reads the cache and asks the server whether there is anyth
 
 `controller.setLocale('ru')` switches language without a restart. `useLocalazeState()` gives the locale, the release rendering (`version`), the last fetch's outcome, and whether a catalog is waiting.
 
-For React on the web, the same code works with `@localaze/react`. Its default storage keeps nothing, so pass `storage: keyValueStorage(...)` over `localStorage` to persist updates.
+## Use in a web page
+
+Without a framework, the runtime's `subscribe` says when to redraw:
+
+```ts
+import { browserLocale, refreshWhenVisible, webConfig } from '@localaze/web';
+import az from './assets/localaze/az.json';
+import ru from './assets/localaze/ru.json';
+import { Localaze } from './localaze.g';
+
+const t = Localaze.forLocale(
+  browserLocale(Localaze.supportedLocales, Localaze.sourceLocale),
+  webConfig({ apiKey: 'lz_...' }, { assets: { az, ru } }),   // the localStorage cache
+);
+
+const draw = () => { document.querySelector('#sign-out')!.textContent = t.authSignOut; };
+t.runtime.subscribe(draw);                         // a catalog was applied
+await t.runtime.load();                            // what an earlier visit cached
+draw();
+void t.runtime.update();                           // anything newer?
+refreshWhenVisible(() => t.runtime.update());      // and when the tab comes back
+```
+
+An update is checked and saved to `localStorage`, and applied on the next page load, or on `t.runtime.applyPending()`. Where storage is blocked (Safari with storage off, a sandboxed iframe, a server render) nothing is cached and the bundled text renders. Vue, Svelte, Angular or Lit call `subscribe` the same way.
+
+**React on the web** uses the React Native code above with two imports changed: `LocalazeController`, `LocalazeProvider` and `useLocalaze` come from `@localaze/react`, and the config from `@localaze/web`:
+
+```tsx
+import { LocalazeController, LocalazeProvider, useLocalaze } from '@localaze/react';
+import { browserLocale, webConfig } from '@localaze/web';
+
+const config = webConfig({ apiKey: 'lz_...' }, { assets: { az, ru } });
+const controller = new LocalazeController({
+  create: (locale) => Localaze.forLocale(locale, config),
+  initialLocale: browserLocale(Localaze.supportedLocales, Localaze.sourceLocale),
+  supportedLocales: Localaze.supportedLocales,
+});
+```
+
+**The integration key is in the page.** That is the same as inside a mobile app, and it is fine: an integration key only reads the releases its environment has published. Never put an API token with write access in a web page.
+
+**Server rendering.** Importing the packages touches no browser global, so a Next.js or Remix server can render with the compiled-in and bundled text. Fetching and caching happen in the browser.
 
 ## What it guarantees
 
@@ -110,24 +159,21 @@ These hold on every Localaze SDK (Dart, Swift, Kotlin and this one), and the sha
 | `dateFormatter` | ISO-8601 UTC, identical on every platform. Pass your own, for example `(d) => d.toLocaleDateString(locale)` |
 | `onDiagnostic` | Nothing |
 | `transport` | `fetch` |
-| `storage` | None in `@localaze/core` (session only); AsyncStorage through `nativeConfig` |
+| `storage` | None in `@localaze/core` (session only); AsyncStorage through `nativeConfig`; `localStorage` through `webConfig` |
 
 **Asset path.** JavaScript cannot read a file shipped inside the app without a native module, so the bundled level is opt-in: `asyncStorage({ assets: { az: require('./assets/localaze/az.json') } })`. Without it, the catalog compiled into `localaze.g.ts` is the floor, which is what it exists for.
 
-## Example
+## Examples
 
-[`examples/expo-app`](examples/expo-app) runs against the contract's stub server, which can offer a patch, a minor, a major, or a catalog with a retyped parameter on demand:
+Both run against the contract's stub server, which can offer a patch, a minor, a major, or a catalog with a retyped parameter on demand. Start it first, with `npm run stub-server` in either (it needs Dart).
 
-```sh
-cd examples/expo-app
-npm run stub-server      # needs Dart
-npm run ios              # or android, or web
-```
+- [`examples/web-app`](examples/web-app): a plain web page, Vite and no framework. `npm run dev`, then open http://localhost:5180.
+- [`examples/expo-app`](examples/expo-app): React Native with Expo. `npm run ios`, `android` or `web`.
 
 ## Developing
 
 ```sh
-git clone --recurse-submodules https://github.com/localaze/localaze-react-native
+git clone --recurse-submodules https://github.com/localaze/localaze-js
 npm install
 npm run verify           # conformance coverage, typecheck, tests, build
 ```
