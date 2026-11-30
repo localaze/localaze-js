@@ -1,0 +1,52 @@
+{
+  "name": "@localaze/generator",
+  "version": "0.1.0",
+  "description": "Generates typed TypeScript translations from a published Localaze release: npx localaze-generate",
+  "license": "MIT",
+  "author": "Sharabiddin Ahmayev",
+  "homepage": "https://github.com/localaze/localaze-react-native#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/localaze/localaze-react-native.git",
+    "directory": "packages/generator"
+  },
+  "bugs": "https://github.com/localaze/localaze-react-native/issues",
+  "keywords": [
+    "localaze",
+    "i18n",
+    "codegen",
+    "typescript",
+    "react-native"
+  ],
+  "type": "module",
+  "bin": {
+    "localaze-generate": "./lib/bin.js"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x lib/bin.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
