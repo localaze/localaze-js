@@ -21,7 +21,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "generate": "localaze-generate --manifest ../../contract/fixtures/manifest.json --catalogs ../../contract/fixtures/catalogs --out src/localaze.g.ts --assets assets/localaze",
+    "generate": "node ../../packages/generator/lib/bin.js --manifest ../../contract/fixtures/manifest.json --catalogs ../../contract/fixtures/catalogs --out src/localaze.g.ts --assets assets/localaze",
     "verify-generated": "node ./verify-generated.mjs",
     "typecheck": "tsc --noEmit",
     "stub-server": "dart run ../../contract/stub-server/serve.dart --port 8787"

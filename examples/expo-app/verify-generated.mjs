@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'localaze-example-'));
-execFileSync('npx', ['localaze-generate', '--manifest', '../../contract/fixtures/manifest.json', '--catalogs', '../../contract/fixtures/catalogs', '--out', join(dir, 'localaze.g.ts'), '--assets', join(dir, 'assets')], { stdio: 'inherit' });
+// The built generator, called directly: inside this repository it is a
+// workspace, and npm links its bin only if it was built before installing.
+execFileSync(process.execPath, ['../../packages/generator/lib/bin.js', '--manifest', '../../contract/fixtures/manifest.json', '--catalogs', '../../contract/fixtures/catalogs', '--out', join(dir, 'localaze.g.ts'), '--assets', join(dir, 'assets')], { stdio: 'inherit' });
 const files = [['src/localaze.g.ts', 'localaze.g.ts'], ['assets/localaze/az.json', 'assets/az.json'], ['assets/localaze/ru.json', 'assets/ru.json']];
 const stale = files.filter(([checkedIn, fresh]) => readFileSync(checkedIn, 'utf8') !== readFileSync(join(dir, fresh), 'utf8'));
 if (stale.length > 0) {
