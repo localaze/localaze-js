@@ -134,6 +134,8 @@ const controller = new LocalazeController({
 });
 ```
 
+**Which websites may use the key** is a workspace setting in Localaze: *Workspace, Web origins*. Any website by default; an owner or admin can list origins (`https://app.example.com`, `https://*.example.com`, `http://localhost:5173`) or allow none. A page on an origin the workspace refuses gets a 403 that names the origin and the setting, and `onDiagnostic` reports it. Apps on a device and servers are never affected.
+
 **The integration key is in the page.** That is the same as inside a mobile app, and it is fine: an integration key only reads the releases its environment has published. Never put an API token with write access in a web page.
 
 **Server rendering.** Importing the packages touches no browser global, so a Next.js or Remix server can render with the compiled-in and bundled text. Fetching and caching happen in the browser.
