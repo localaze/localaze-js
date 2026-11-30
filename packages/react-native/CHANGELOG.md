@@ -1,0 +1,9 @@
+# Changelog
+
+Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
+
+## Unreleased
+
+First public release, at 0.2.0 with the Dart, Swift and Kotlin SDKs.
+
+- Everything in `@localaze/react`, plus an AsyncStorage cache (`asyncStorage`, `nativeConfig`), a refresh on return from the background, and `deviceLocale`. No native code.
