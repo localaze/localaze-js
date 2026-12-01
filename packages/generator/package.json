@@ -20,7 +20,7 @@
   ],
   "type": "module",
   "bin": {
-    "localaze-generate": "./lib/bin.js"
+    "localaze-generate": "lib/bin.js"
   },
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
