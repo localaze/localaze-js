@@ -1,6 +1,13 @@
 # A version tag publishes the five packages to npm, with provenance, through
-# npm's trusted publishing: no npm token is stored here. Each package on
-# npmjs.com names this repository and this workflow as its trusted publisher.
+# npm's trusted publishing. Each package on npmjs.com names this repository and
+# this workflow as its trusted publisher.
+#
+# Three jobs, so the power to publish never meets third-party code. `build`
+# installs dependencies, runs the suite and packs the tarballs, with read-only
+# permissions and no OIDC token. `publish` installs nothing and runs nothing
+# from the dependency tree: it uploads the tarballs `build` packed, and it alone
+# can mint the OIDC token npm trusts. `github-release` alone can write to the
+# repository.
 name: Release
 
 on:
@@ -8,20 +15,21 @@ on:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
-  release:
-    name: npm and GitHub release
+  build:
+    name: Check, test and pack
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: npm
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
+          persist-credentials: false
 
       - name: The tag is on main, and every manifest and changelog agrees with it
         run: |
@@ -30,32 +38,82 @@ jobs:
             v=$(node -p "require('./packages/$pkg/package.json').version")
             [ "$v" = "$GITHUB_REF_NAME" ] || { echo "::error::@localaze/$pkg is at $v, not $GITHUB_REF_NAME"; exit 1; }
           done
-          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" packages/*/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          mkdir -p "$RUNNER_TEMP/release"
+          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" packages/*/CHANGELOG.md > "$RUNNER_TEMP/release/notes.md"
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # --ignore-scripts: no dependency's install script runs, here or anywhere.
+      - name: Test and build
+        run: |
+          npm ci --ignore-scripts
+          npm run verify
+
+      # In dependency order, which publish keeps.
+      - name: Pack
+        run: |
+          for pkg in core react react-native web generator; do
+            (cd packages/$pkg && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release")
+          done
+          ls -l "$RUNNER_TEMP/release"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: npm
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: npm
 
-      - name: Test and build
-        run: |
-          npm ci
-          npm run verify
-
-      # In dependency order, so each package's dependencies are on npm first.
-      # Trusted publishing needs no token. NPM_TOKEN exists only for the very
-      # first release, before npm lets a trusted publisher be configured
-      # (contract/RELEASING.md); with it unset, npm uses the OIDC token.
+      # The tarballs build packed, in dependency order, so each package's
+      # dependencies are on npm first. Trusted publishing needs no token.
+      # NPM_TOKEN exists only until npm lets a trusted publisher be configured
+      # on every package (contract/RELEASING.md); with it unset, npm uses the
+      # OIDC token. Delete the secret, and this env, once that is done.
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           for pkg in core react react-native web generator; do
-            (cd packages/$pkg && npm publish --access public --provenance)
+            npm publish "release/localaze-$pkg-$GITHUB_REF_NAME.tgz" --access public --provenance --ignore-scripts
           done
+
+  github-release:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
 
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file release/notes.md --verify-tag
