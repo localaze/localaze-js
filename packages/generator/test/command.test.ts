@@ -213,17 +213,17 @@ describe('generator checks', () => {
   it('generator.bidi-escaped', async () => {
     const outcome = await generate({
       catalogs: (c) => {
-        c.az.messages['auth.sign_out'].variants['*'] = [{ text: 'Çıxış‮​evil' }];
+        c.az.messages['auth.sign_out'].variants['*'] = [{ text: 'Çıxış\u202E\u200Bevil' }];
       },
     });
     expect(outcome.code).toBe(0);
     const source = readFileSync(join(outcome.dir, 'out/localaze.g.ts'), 'utf8');
-    expect(source).not.toMatch(/[​-‏‪-‮⁦-⁩]/);
+    expect(source).not.toMatch(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/);
     expect(source).toContain('\\u202e\\u200b');
     expect(source).toContain('/** `Çıxışevil` */');
     // The literal still holds the exact value, so the compiled-in copy equals the asset.
     const asset = readFileSync(join(outcome.dir, 'out/assets/az.json'), 'utf8');
-    expect(asset).toContain('‮​');
+    expect(asset).toContain('\u202E\u200B');
     // eslint-disable-next-line no-eval
     expect((0, eval)(literal(asset))).toBe(asset);
   });
