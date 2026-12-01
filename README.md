@@ -78,14 +78,14 @@ Every app: `npm install --save-dev @localaze/generator`.
 ## Generate
 
 ```sh
-npx localaze-generate --key "$LOCALAZE_KEY" --version 1.4.0
+LOCALAZE_KEY=... npx localaze-generate --version 1.4.0
 ```
 
 This writes `src/localaze.g.ts`, with one typed accessor per key, and `assets/localaze/<language>.json`. Commit both. **Pin `--version` in a build**: generation then always produces the same file, and the app ships with a known release. Generation fails, naming every problem, when a translation is missing (`--allow-gaps` to generate anyway), when two keys would produce the same accessor, or when a key collides with a reserved name.
 
 | Option | Default |
 |---|---|
-| `--key` | `LOCALAZE_KEY` from the environment |
+| `--key` | `LOCALAZE_KEY` from the environment, which keeps the key out of the process list; `--key` wins when both are set |
 | `--version` | The environment's live release |
 | `--base-url` | `https://localaze.com`. A self-hosted installation passes its own address |
 | `--out` | `src/localaze.g.ts` |
@@ -191,7 +191,7 @@ These hold on every Localaze SDK (Dart, Swift, Kotlin and this one), and the sha
 | Option | Default |
 |---|---|
 | `apiKey` | **Required.** The integration key, which carries the project and environment |
-| `baseUrl` | `https://localaze.com`. A self-hosted installation sets its own address |
+| `baseUrl` | `https://localaze.com`. A self-hosted installation sets its own address. Must be `https`, except `http` to localhost, 127.0.0.1, ::1 or 10.0.2.2; any other is reported and nothing is fetched |
 | `policy` | `LocalazeUpdatePolicy.minorAndPatch` |
 | `timeout` | 10 000 ms |
 | `applyImmediately` | `false`: a new catalog applies on next launch, or on `applyPending()` |
