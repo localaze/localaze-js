@@ -2,6 +2,10 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
+## Unreleased
+
+- The README is the package's page on npm: what it is for, a recording of Localaze at work, install and a first use. No code changes.
+
 ## 0.2.0 — 2026-12-01
 
 First public release, at 0.2.0 with the Dart, Swift and Kotlin SDKs.
