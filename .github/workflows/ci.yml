@@ -37,7 +37,7 @@ jobs:
     steps:
       # Named explicitly: when another repository calls this workflow, a bare
       # checkout would fetch the caller.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: localaze/localaze-js
           ref: ${{ inputs.contract-ref && 'main' || '' }}
@@ -50,12 +50,13 @@ jobs:
           git -C contract checkout --quiet FETCH_HEAD
           echo "Testing against contract $(git -C contract rev-parse --short HEAD)"
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
 
-      - run: npm ci
+      # No dependency's install script runs.
+      - run: npm ci --ignore-scripts
 
       - name: Every conformance case has a test
         run: npm run conformance
@@ -82,5 +83,6 @@ jobs:
             (cd packages/$pkg && npm pack --dry-run --json > /dev/null)
           done
           for pkg in core react react-native web; do
-            npx --yes @arethetypeswrong/cli --pack packages/$pkg --profile node16
+            # The version in package-lock.json, never whatever npm resolves today.
+            npx --no-install attw --pack packages/$pkg --profile node16
           done
