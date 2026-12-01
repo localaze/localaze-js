@@ -13,9 +13,20 @@ name: Release
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
+  # Finishes a release whose tag is already pushed: builds that tag's commit
+  # with this workflow. Tags never move, so a broken release job is fixed on
+  # main and run for the existing tag (contract/RELEASING.md).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing version tag, such as 0.3.0
+        required: true
 
 permissions:
   contents: read
+
+env:
+  VERSION: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -27,19 +38,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           submodules: recursive
           fetch-depth: 0
           persist-credentials: false
 
       - name: The tag is on main, and every manifest and changelog agrees with it
+        # ./ because npm reads a bare "release/x.tgz" as the GitHub repo owner/name.
         run: |
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$VERSION is not on main"; exit 1; }
           for pkg in core react react-native web generator; do
             v=$(node -p "require('./packages/$pkg/package.json').version")
-            [ "$v" = "$GITHUB_REF_NAME" ] || { echo "::error::@localaze/$pkg is at $v, not $GITHUB_REF_NAME"; exit 1; }
+            [ "$v" = "$VERSION" ] || { echo "::error::@localaze/$pkg is at $v, not $VERSION"; exit 1; }
           done
           mkdir -p "$RUNNER_TEMP/release"
-          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" packages/*/CHANGELOG.md > "$RUNNER_TEMP/release/notes.md"
+          python3 contract/scripts/changelog-entry.py "$VERSION" packages/*/CHANGELOG.md > "$RUNNER_TEMP/release/notes.md"
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
@@ -97,7 +110,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           for pkg in core react react-native web generator; do
-            npm publish "release/localaze-$pkg-$GITHUB_REF_NAME.tgz" --access public --provenance --ignore-scripts
+            npm publish "./release/localaze-$pkg-$VERSION.tgz" --access public --provenance --ignore-scripts
           done
 
   github-release:
@@ -116,4 +129,4 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file release/notes.md --verify-tag
+        run: gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --title "$VERSION" --notes-file release/notes.md --verify-tag
