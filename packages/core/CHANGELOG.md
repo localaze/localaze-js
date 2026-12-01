@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
-## Unreleased
+## 0.2.0 — 2026-12-01
 
 First public release, at 0.2.0 with the Dart, Swift and Kotlin SDKs.
 

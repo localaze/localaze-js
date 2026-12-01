@@ -1,6 +1,6 @@
 {
   "name": "@localaze/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Localaze runtime: typed, over-the-air translations that never throw. Pure TypeScript.",
   "license": "MIT",
   "author": "Sharabiddin Ahmayev",
