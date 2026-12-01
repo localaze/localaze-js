@@ -7,6 +7,8 @@ import { keyValueStorage, noStorage, type LocalazeStorage } from '@localaze/core
 export interface WebStorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  /** Optional; `localStorage` has it, and it lets an outdated cache entry be removed. */
+  removeItem?(key: string): void;
 }
 
 export interface WebStorageOptions {
@@ -40,6 +42,7 @@ export function webStorage(options: WebStorageOptions = {}): LocalazeStorage {
     {
       getItem: async (key) => store.getItem(key),
       setItem: async (key, value) => store.setItem(key, value),
+      removeItem: async (key) => store.removeItem?.(key),
     },
     { namespace: options.namespace, assets: options.assets },
   );
@@ -57,7 +60,7 @@ function defaultStorage(): WebStorageLike | null {
     // Some browsers hand out the object and refuse the first use.
     const probe = '__localaze_probe__';
     storage.setItem(probe, probe);
-    (storage as Partial<Storage>).removeItem?.(probe);
+    storage.removeItem?.(probe);
     return storage;
   } catch {
     return null;

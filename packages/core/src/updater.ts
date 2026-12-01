@@ -8,6 +8,7 @@
  */
 import { parseCatalog, type LocalazeCatalog } from './catalog';
 import type { ResolvedConfig } from './config';
+import { cacheEntry } from './connection';
 import type { Diagnostics, LocalazeFetchStatus } from './diagnostics';
 import type { LocalazeSignature } from './signature';
 import type { LocalazeStorage } from './storage';
@@ -35,6 +36,10 @@ export class LocalazeUpdater {
   /** What the key currently serves, or null if it cannot be read. */
   async currentVersion(): Promise<string | null> {
     const path = '/api/v1/read/version';
+    if (this.config.baseUrlProblem !== null) {
+      this.diagnostics.report(`${path} not requested: ${this.config.baseUrlProblem}`);
+      return null;
+    }
     const response = await this.get(path);
     if (response === null) return null;
 
@@ -60,6 +65,10 @@ export class LocalazeUpdater {
     if (!policy.fetches) {
       return [null, { outcome: 'refusedByPolicy', detail: 'policy none makes no request' }];
     }
+    // A configuration error, not an exception: no request is made at all.
+    if (this.config.baseUrlProblem !== null) {
+      return [null, this.failed(`No request made: ${this.config.baseUrlProblem}`)];
+    }
 
     const available = pinnedVersion ?? (await this.currentVersion());
     if (available === null) return [null, this.failed('The published version could not be read')];
@@ -75,9 +84,11 @@ export class LocalazeUpdater {
       return [null, { outcome: 'refusedByPolicy', detail, version: available }];
     }
 
+    // Always pinned to the version the policy just accepted, so what arrives is
+    // what was judged rather than whatever the endpoint serves a moment later.
     const path =
       `/api/v1/read/translations/${encodeURIComponent(language)}?format=resolved` +
-      (pinnedVersion === undefined ? '' : `&version=${encodeURIComponent(pinnedVersion)}`);
+      `&version=${encodeURIComponent(available)}`;
 
     const response = await this.get(path, this.etags.get(language));
     if (response === null) return [null, this.failed(`The ${language} catalog could not be fetched`)];
@@ -90,9 +101,18 @@ export class LocalazeUpdater {
     }
 
     const body = response.body ?? '';
-    const catalog = parseCatalog(body, available);
+    const catalog = parseCatalog(body);
     if (catalog === null || catalog.messages.size === 0) {
       return [null, this.failed(`The ${language} catalog had no readable messages`)];
+    }
+    if (!hasVersion(body, available)) {
+      return [
+        null,
+        this.failed(
+          `The ${language} catalog is version ${stringField(body, 'version') ?? '(none)'}, ` +
+            `but ${available} was the version accepted; not applied`,
+        ),
+      ];
     }
 
     // LZ-62 guarantees a minor or patch is signature-compatible, so a failure
@@ -127,7 +147,8 @@ export class LocalazeUpdater {
 
   private async persist(language: string, body: string): Promise<boolean> {
     try {
-      const written = (await this.storage.writeCache(language, body)) === true;
+      const entry = cacheEntry(this.config.cacheNamespace, language);
+      const written = (await this.storage.writeCache(entry, body)) === true;
       if (!written) {
         this.diagnostics.report(
           `Could not cache the ${language} catalog; it applies for this session only`,
@@ -183,6 +204,11 @@ export class LocalazeUpdater {
       clearTimeout(timer);
     }
   }
+}
+
+/** Whether the body's own `version` field is exactly `version`. */
+function hasVersion(body: string, version: string): boolean {
+  return stringField(body, 'version') === version;
 }
 
 /** One top-level string field, or null for anything unreadable. */

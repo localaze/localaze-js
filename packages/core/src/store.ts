@@ -4,9 +4,11 @@
  * See `contract/runtime-contract.md` section 7.
  */
 import { parseCatalog, type LocalazeCatalog, type LocalazeMessage } from './catalog';
+import { cacheEntry } from './connection';
 import type { Diagnostics } from './diagnostics';
 import type { LocalazeSignature } from './signature';
 import type { LocalazeStorage } from './storage';
+import { compareVersions, parseVersion } from './version';
 
 /**
  * Holds the four levels of content for one language and answers lookups from
@@ -40,8 +42,13 @@ export class LocalazeStore {
    * error. The cached catalog is checked against the signature again, because
    * an app upgrade can leave yesterday's catalog next to code that now promises
    * something else.
+   *
+   * The cache is read under this configuration's namespace only, so a staging
+   * key's catalog never reaches a production build. A cached catalog older than
+   * the bundled one is dropped: an app upgrade ships newer text, and
+   * yesterday's cache must not win over it.
    */
-  async load(storage: LocalazeStorage): Promise<void> {
+  async load(storage: LocalazeStorage, cacheNamespace: string): Promise<void> {
     const asset = await this.read(() => storage.readAsset(this.language), 'bundled');
     if (asset != null) {
       const parsed = parseCatalog(asset);
@@ -52,7 +59,8 @@ export class LocalazeStore {
       }
     }
 
-    const cached = await this.read(() => storage.readCache(this.language), 'cached');
+    const entry = cacheEntry(cacheNamespace, this.language);
+    const cached = await this.read(() => storage.readCache(entry), 'cached');
     if (cached == null) return;
 
     const parsed = parseCatalog(cached);
@@ -60,6 +68,18 @@ export class LocalazeStore {
       this.diagnostics.report(`Ignoring an unreadable cached ${this.language} catalog`);
       return;
     }
+    // Against the bundled catalog, or the compiled-in copy when no asset was
+    // readable: either way, what this build shipped with.
+    const shipped = (this.bundled ?? this.compiledIn).version;
+    const cachedVersion = parseVersion(parsed.version);
+    const shippedVersion = parseVersion(shipped);
+    if (cachedVersion === null || (shippedVersion !== null && compareVersions(cachedVersion, shippedVersion) < 0)) {
+      this.diagnostics.report(
+        `Ignoring the cached ${this.language} catalog ${parsed.version}: older than the ${shipped} this build shipped with`,
+      );
+      return;
+    }
+
     const problems = this.signature.incompatibilities(parsed);
     if (problems.length > 0) {
       this.diagnostics.report(

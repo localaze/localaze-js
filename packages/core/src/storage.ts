@@ -15,14 +15,20 @@ export interface LocalazeStorage {
    */
   readAsset(language: string): Promise<string | null>;
 
-  /** A catalog written by an earlier run. */
-  readCache(language: string): Promise<string | null>;
+  /**
+   * A catalog written by an earlier run, under the cache entry name `entry`.
+   *
+   * `entry` is `<namespace>-<language>`: the namespace is a hash of the base URL
+   * and the key, so two configurations never share a cache entry
+   * (`contract/runtime-contract.md` §7). Store it under exactly that name.
+   */
+  readCache(entry: string): Promise<string | null>;
 
   /**
-   * Persists `body`. False when it could not be written; the update still
-   * applies for this session.
+   * Persists `body` under `entry`. False when it could not be written; the
+   * update still applies for this session.
    */
-  writeCache(language: string, body: string): Promise<boolean>;
+  writeCache(entry: string, body: string): Promise<boolean>;
 }
 
 /**
@@ -34,6 +40,9 @@ export const noStorage: LocalazeStorage = Object.freeze({
   readCache: async () => null,
   writeCache: async () => false,
 });
+
+/** `<16 hex>-<language>`, capturing the language. */
+const LEGACY_ENTRY = /^[0-9a-f]{16}-(.+)$/;
 
 /**
  * Storage over any string key-value store with async `getItem` and `setItem`:
@@ -48,6 +57,8 @@ export function keyValueStorage(
   store: {
     getItem(key: string): Promise<string | null | undefined>;
     setItem(key: string, value: string): Promise<unknown>;
+    /** Optional. When present, the entry an SDK before 0.2.2 wrote is removed. */
+    removeItem?(key: string): Promise<unknown>;
   },
   options: { namespace?: string; assets?: Readonly<Record<string, unknown>> } = {},
 ): LocalazeStorage {
@@ -66,20 +77,30 @@ export function keyValueStorage(
         return null;
       }
     },
-    async readCache(language) {
+    async readCache(entry) {
       try {
-        return (await store.getItem(`${namespace}:catalog:${language}`)) ?? null;
+        return (await store.getItem(`${namespace}:catalog:${entry}`)) ?? null;
       } catch {
         return null;
       }
     },
-    async writeCache(language, body) {
+    async writeCache(entry, body) {
       try {
-        await store.setItem(`${namespace}:catalog:${language}`, body);
-        return true;
+        await store.setItem(`${namespace}:catalog:${entry}`, body);
       } catch {
         return false;
       }
+      // The un-namespaced entry an earlier SDK wrote is never read again;
+      // removing it is cheap here, so it does not linger.
+      const legacy = LEGACY_ENTRY.exec(entry)?.[1];
+      if (legacy !== undefined && typeof store.removeItem === 'function') {
+        try {
+          await store.removeItem(`${namespace}:catalog:${legacy}`);
+        } catch {
+          // Leaving it costs nothing but space: it is never read.
+        }
+      }
+      return true;
     },
   };
 }

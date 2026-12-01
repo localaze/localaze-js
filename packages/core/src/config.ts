@@ -4,6 +4,7 @@
  * See `contract/runtime-contract.md` section 9. Every option has a working
  * default except the key.
  */
+import { baseUrlProblem, cacheNamespace } from './connection';
 import type { LocalazeDiagnostic } from './diagnostics';
 import { localazeIsoUtc, type LocalazeDateFormatter } from './renderer';
 import type { LocalazeStorage } from './storage';
@@ -13,7 +14,11 @@ import { LocalazeUpdatePolicy } from './version';
 export interface LocalazeConfig {
   /** The integration key. Carries the project and the environment. */
   readonly apiKey: string;
-  /** Default `https://localaze.com`. A self-hosted installation sets its own. */
+  /**
+   * Default `https://localaze.com`. A self-hosted installation sets its own.
+   * Must be `https`, except `http` to localhost, 127.0.0.1, ::1 or 10.0.2.2;
+   * any other is reported and no request is made.
+   */
   readonly baseUrl?: string;
   /** Default `LocalazeUpdatePolicy.minorAndPatch`. */
   readonly policy?: LocalazeUpdatePolicy;
@@ -53,6 +58,10 @@ export interface ResolvedConfig {
   readonly onDiagnostic: LocalazeDiagnostic | undefined;
   readonly transport: LocalazeTransport | undefined;
   readonly storage: LocalazeStorage | undefined;
+  /** Why `baseUrl` is refused, or null. A refused one makes no request. */
+  readonly baseUrlProblem: string | null;
+  /** The prefix of every cache entry this configuration owns. */
+  readonly cacheNamespace: string;
 }
 
 /** @internal */
@@ -70,5 +79,7 @@ export function resolveConfig(config: LocalazeConfig): ResolvedConfig {
     onDiagnostic: config.onDiagnostic,
     transport: config.transport,
     storage: config.storage,
+    baseUrlProblem: baseUrlProblem(baseUrl),
+    cacheNamespace: cacheNamespace(baseUrl, config.apiKey),
   };
 }

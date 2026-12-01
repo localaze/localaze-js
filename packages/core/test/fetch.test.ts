@@ -70,4 +70,29 @@ describe('fetch', () => {
     await runtime.update();
     expect(transport.urls[0]).toBe('https://l10n.example.com/api/v1/read/version');
   });
+
+  it('fetch.catalog-version-must-match', async () => {
+    // The policy accepted 1.0.1; the endpoint served 1.1.0 anyway.
+    const transport = offering('1.0.1', fixture('updates/minor-1.1.0-ru.json'));
+    const storage = new FakeStorage();
+    const reported = new Reported();
+    const runtime = runtimeFor('ru', {
+      config: { transport, storage, applyImmediately: true, onDiagnostic: reported.sink },
+    });
+
+    const status = await runtime.update();
+    expect(transport.urls[1]).toContain('version=1.0.1');
+    expect(status.outcome).toBe('failed');
+    expect(status.detail).toContain('1.1.0');
+    expect(status.detail).toContain('1.0.1');
+    expect(storage.writes).toBe(0);
+    expect(runtime.version).toBe('1.0.0');
+
+    // A catalog with no version of its own is refused the same way.
+    const unversioned = JSON.parse(fixture('updates/patch-1.0.1-ru.json'));
+    delete unversioned.version;
+    const second = runtimeFor('ru', { config: { transport: offering('1.0.1', JSON.stringify(unversioned)), storage } });
+    expect((await second.update()).outcome).toBe('failed');
+    expect(storage.writes).toBe(0);
+  });
 });

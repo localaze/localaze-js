@@ -10,6 +10,7 @@ import { keyValueStorage, noStorage, type LocalazeStorage } from '@localaze/core
 interface KeyValue {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<unknown>;
+  removeItem?(key: string): Promise<unknown>;
 }
 
 interface AsyncStorageModule {

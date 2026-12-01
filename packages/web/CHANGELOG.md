@@ -2,6 +2,10 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
+## Unreleased
+
+- `webStorage` removes a cache entry left by 0.2.1, which is no longer read now that the cache is namespaced per configuration (see `@localaze/core`). After upgrading, the first load starts from the bundled catalog.
+
 ## 0.2.1 — 2026-12-01
 
 - The README is the package's page on npm: what it is for, a recording of Localaze at work, install and a first use. No code changes.

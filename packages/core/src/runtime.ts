@@ -62,6 +62,10 @@ export class LocalazeRuntime {
     if (parsed === null) {
       this.diagnostics.report(`The compiled-in ${this.locale} catalog could not be read`);
     }
+    if (this.config.baseUrlProblem !== null) {
+      // Reported once here; every fetch then returns failed without a request.
+      this.diagnostics.report(`Localaze is misconfigured: ${this.config.baseUrlProblem}`);
+    }
     this.updater = new LocalazeUpdater(
       this.config,
       this.signature,
@@ -104,7 +108,7 @@ export class LocalazeRuntime {
    */
   async load(): Promise<void> {
     try {
-      await this.store.load(this.storage);
+      await this.store.load(this.storage, this.config.cacheNamespace);
     } catch (error) {
       this.diagnostics.report(`Loading the ${this.locale} catalogs failed`, error);
     }
