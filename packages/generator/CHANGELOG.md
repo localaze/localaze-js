@@ -4,7 +4,7 @@ Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, a
 
 ## Unreleased
 
-- The `localaze-generate` command is installed again. npm 11 dropped it from 0.2.0 at publish, because its path began with `./`; until this release, run it as `node node_modules/@localaze/generator/lib/bin.js`.
+- The `localaze-generate` path in `package.json` no longer starts with `./`, which npm 11 corrected with a warning at every publish. The command works the same.
 
 ## 0.2.0 — 2026-12-01
 
