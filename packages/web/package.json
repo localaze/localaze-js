@@ -1,6 +1,6 @@
 {
   "name": "@localaze/web",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Localaze in the browser: a localStorage cache, a refresh when the page comes back into view, and the browser's language. Framework-agnostic.",
   "license": "MIT",
   "author": "Sharabiddin Ahmayev",
@@ -52,7 +52,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@localaze/core": "0.2.0"
+    "@localaze/core": "0.2.1"
   },
   "publishConfig": {
     "access": "public",

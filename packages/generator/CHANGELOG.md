@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
-## Unreleased
+## 0.2.1 — 2026-12-01
 
 - The `localaze-generate` path in `package.json` no longer starts with `./`, which npm 11 corrected with a warning at every publish. The command works the same.
 
