@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
-## Unreleased
+## 0.3.0 — 2026-12-01
 
 - Generation fails, naming the value, when `sourceLanguage` or a manifest language does not match the platform's tag pattern `^[a-z]{2}(-[A-Za-z0-9]{2,8})*$`, or when `sourceLanguage` is not among the languages. Every catalog path is resolved and refused unless it is inside `--assets`, so no server-supplied value decides where a file is written. Plural resolver names keep only ASCII letters and digits.
 - `--base-url` must be `https`, except to localhost, 127.0.0.1, ::1 or 10.0.2.2; the check runs before any request. A redirect to another origin is not followed, a response over 5 MiB is refused, and the 30-second timeout covers the body.

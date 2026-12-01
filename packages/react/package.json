@@ -1,6 +1,6 @@
 {
   "name": "@localaze/react",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "React binding for Localaze: a provider and hooks that re-render on locale change and over-the-air updates.",
   "license": "MIT",
   "author": "Sharabiddin Ahmayev",
@@ -51,7 +51,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@localaze/core": "0.2.1"
+    "@localaze/core": "0.3.0"
   },
   "peerDependencies": {
     "react": ">=18"

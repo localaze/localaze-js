@@ -13,11 +13,11 @@
     "stub-server": "dart run ../../contract/stub-server/serve.dart --port 8787"
   },
   "dependencies": {
-    "@localaze/core": "0.2.1",
-    "@localaze/web": "0.2.1"
+    "@localaze/core": "0.3.0",
+    "@localaze/web": "0.3.0"
   },
   "devDependencies": {
-    "@localaze/generator": "0.2.1",
+    "@localaze/generator": "0.3.0",
     "typescript": "~5.9.3",
     "vite": "^8.4.0"
   }

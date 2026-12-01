@@ -1,6 +1,6 @@
 {
   "name": "@localaze/react-native",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "React Native binding for Localaze: AsyncStorage cache, foreground refresh and device locale. Pure JavaScript, works in Expo Go.",
   "license": "MIT",
   "author": "Sharabiddin Ahmayev",
@@ -51,8 +51,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@localaze/core": "0.2.1",
-    "@localaze/react": "0.2.1"
+    "@localaze/core": "0.3.0",
+    "@localaze/react": "0.3.0"
   },
   "peerDependencies": {
     "react": ">=18",
