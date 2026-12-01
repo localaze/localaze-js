@@ -1,6 +1,21 @@
-# Localaze for JavaScript
+<p align="center">
+  <a href="https://localaze.com"><img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/localaze.png" alt="Localaze" width="72" height="72"></a>
+</p>
+
+<h1 align="center">Localaze for JavaScript</h1>
 
 Typed, over-the-air translations for web pages, React and React Native apps. A translation is a typed accessor that the compiler checks, a plural message cannot be called without its count, and a translation outage can never crash the app.
+
+[![CI](https://github.com/localaze/localaze-js/actions/workflows/ci.yml/badge.svg)](https://github.com/localaze/localaze-js/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@localaze/core?label=npm)](https://www.npmjs.com/org/localaze)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![TypeScript 5+](https://img.shields.io/badge/typescript-5%2B-3178C6)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/over-the-air.gif" alt="A wording fix in the Localaze web app: edited, confirmed and released, and an installed app built with the SDK shows the new text moments later" width="880">
+</p>
+
+<p align="center"><a href="https://localaze.com"><b>localaze.com</b></a> · <a href="https://localaze.com/guide">Guide</a> · <a href="https://localaze.com/docs/api">REST API</a> · <a href="https://github.com/localaze">All SDKs</a></p>
 
 ```tsx
 const t = useT();
@@ -20,6 +35,28 @@ Pure JavaScript: it works in any browser, in Expo Go, and needs no native build.
 | [`@localaze/generator`](packages/generator) | `npx localaze-generate`: writes the typed accessors from a published release |
 
 **Requires** a browser with `fetch` (every current one), React Native 0.74+ or React 18+ where used, TypeScript 5+ for the generated file, and Node 22+ to run the generator.
+
+## See it work
+
+**Let your AI assistant set it up.** Localaze is an MCP server. Connect Claude Code, Claude, Cursor, VS Code or
+ChatGPT with your own sign-in and ask it to localise your app: it creates the project and the keys, writes every
+plural form each language needs, releases, and hands you a key for this SDK. Your link is in Localaze under
+*Workspace → Connect your AI*.
+
+```sh
+claude mcp add --transport http localaze <your link>
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/ai-setup.gif" alt="An AI assistant connected over MCP creates a project, adds German and Spanish, creates six keys, translates and confirms them, and releases, while the Localaze web app fills up beside it" width="880">
+</p>
+
+**Your compiler checks translations.** Generation fails while a translation is missing, and a mistake in a call
+site is a compile error, not a blank screen. The recording shows TypeScript.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/type-safety.gif" alt="The generator refuses a release with two missing translations, then succeeds; calling a plural accessor without its count, and misspelling an accessor, are compile errors" width="880">
+</p>
 
 ## Install
 
