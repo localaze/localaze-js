@@ -214,16 +214,35 @@ function compiledIn(out: string[], plan: GenerationPlan): void {
   out.push(']);');
 }
 
-/** `pt-BR` becomes `pluralPtBr`. */
+/**
+ * `pt-BR` becomes `pluralPtBr`. Only ASCII letters and digits reach the name,
+ * whatever the language held: the plan has already checked it, and this does
+ * not rely on that.
+ */
 function resolverName(language: string): string {
   return (
     'plural' +
     language
       .split(/[-_]/)
+      .map((s) => s.replace(/[^A-Za-z0-9]/g, ''))
       .map((s) => (s === '' ? '' : s[0]!.toUpperCase() + s.slice(1).toLowerCase()))
       .join('')
   );
 }
+
+/**
+ * Zero-width and bidirectional control characters: U+200B–U+200F,
+ * U+202A–U+202E and U+2066–U+2069. They change how source reads without
+ * changing what it does ("Trojan Source"), so the generated file never holds
+ * one literally.
+ */
+function invisible(code: number): boolean {
+  return (
+    (code >= 0x200b && code <= 0x200f) || (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069)
+  );
+}
+
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
 
 /**
  * A property name. Plain when it is a valid identifier, which the plan
@@ -264,9 +283,16 @@ export function literal(value: string): string {
         out += '\\t';
         break;
       default:
-        if (code < 0x20 || code === 0x7f || code === 0x2028 || code === 0x2029 || (code >= 0xd800 && code <= 0xdfff)) {
-          // Control characters, the two line separators, and lone surrogates,
-          // which UTF-8 cannot encode.
+        if (
+          code < 0x20 ||
+          code === 0x7f ||
+          code === 0x2028 ||
+          code === 0x2029 ||
+          (code >= 0xd800 && code <= 0xdfff) ||
+          invisible(code)
+        ) {
+          // Control characters, the two line separators, lone surrogates,
+          // which UTF-8 cannot encode, and invisible or bidi characters.
           out += `\\u${code.toString(16).padStart(4, '0')}`;
         } else {
           out += char;
@@ -276,9 +302,9 @@ export function literal(value: string): string {
   return out + "'";
 }
 
-/** Text safe inside a `//` comment: one line. */
+/** Text safe inside a `//` comment: one line, with no invisible or bidi character. */
 function comment(value: string): string {
-  return value.replace(/[\r\n\u2028\u2029]+/g, ' ');
+  return value.replace(INVISIBLE, '').replace(/[\r\n\u2028\u2029]+/g, ' ');
 }
 
 /** Text safe inside a `/** *\/` comment: one line, and it cannot close it. */

@@ -76,6 +76,12 @@ const OPERANDS: ReadonlySet<string> = new Set(['n', 'i', 'v']);
 const IDENTIFIER = /^[A-Za-z][A-Za-z0-9]*$/;
 const RULE_CHARACTERS = /^[niv0-9\s()%=!<>&|]*$/;
 const CATEGORY = /^[a-z]+$/;
+/**
+ * The platform's own pattern for a language tag (`LanguageRequest`). A language
+ * becomes a file name under `--assets` and part of an identifier, so nothing
+ * outside it is ever written.
+ */
+export const LANGUAGE = /^[a-z]{2}(-[A-Za-z0-9]{2,8})*$/;
 const PREVIEW_LENGTH = 80;
 
 /** `auth.sign_out` becomes `authSignOut`. The same rule names parameters. */
@@ -122,6 +128,7 @@ export function plan(input: {
   const languages = requiredStrings(parsed.languages, 'languages', problems);
   const keys = manifestKeys(parsed.keys, problems);
   const rules = pluralRules(parsed.pluralRules, problems);
+  if (problems.length === 0) checkLanguages(sourceLanguage, languages, problems);
   if (problems.length > 0) return { plan: null, problems, warnings };
 
   const messages = new Map<string, Json>();
@@ -171,6 +178,18 @@ export function plan(input: {
     problems,
     warnings,
   };
+}
+
+/** Every language matches the platform's pattern, and the source is among them. */
+function checkLanguages(sourceLanguage: string, languages: readonly string[], problems: string[]): void {
+  for (const language of new Set([sourceLanguage, ...languages])) {
+    if (!LANGUAGE.test(language)) {
+      problems.push(`Language ${JSON.stringify(language)} is not a language tag (${LANGUAGE.source}).`);
+    }
+  }
+  if (!languages.includes(sourceLanguage)) {
+    problems.push(`The source language "${sourceLanguage}" is not one of the manifest's languages (${languages.join(', ')}).`);
+  }
 }
 
 function planKeys(

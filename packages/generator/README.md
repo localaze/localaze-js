@@ -22,15 +22,15 @@ npm install --save-dev @localaze/generator
 ## Use
 
 ```sh
-npx localaze-generate --key "$LOCALAZE_KEY" --version 1.0.0
+LOCALAZE_KEY=... npx localaze-generate --version 1.0.0
 # Generated src/localaze.g.ts from 1.0.0 (staging): 7 keys, 3 languages. Catalogs in assets/localaze/.
 ```
 
 | Option | Default |
 |---|---|
-| `--key` | `LOCALAZE_KEY` from the environment |
+| `--key` | `LOCALAZE_KEY` from the environment, which keeps the key out of the process list; `--key` wins when both are set |
 | `--version` | The environment's live release; pin it in a build |
-| `--base-url` | `https://localaze.com`; a self-hosted installation passes its own |
+| `--base-url` | `https://localaze.com`; a self-hosted installation passes its own. Must be `https`, except to localhost, 127.0.0.1, ::1 or 10.0.2.2 |
 | `--out` | `src/localaze.g.ts` |
 | `--assets` | `assets/localaze` |
 
