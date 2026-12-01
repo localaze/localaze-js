@@ -101,13 +101,10 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       # The tarballs build packed, in dependency order, so each package's
-      # dependencies are on npm first. Trusted publishing needs no token.
-      # NPM_TOKEN exists only until npm lets a trusted publisher be configured
-      # on every package (contract/RELEASING.md); with it unset, npm uses the
-      # OIDC token. Delete the secret, and this env, once that is done.
+      # dependencies are on npm first. Trusted publishing: npm exchanges this
+      # job's OIDC token for a short-lived one, so no npm token is stored, and
+      # the packages accept no other way to publish.
       - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           for pkg in core react react-native web generator; do
             npm publish "./release/localaze-$pkg-$VERSION.tgz" --access public --provenance --ignore-scripts
