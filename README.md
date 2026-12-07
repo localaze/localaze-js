@@ -128,7 +128,7 @@ function Home() {
 
 On mount the provider reads the cache and asks the server whether there is anything newer, and it asks again each time the app returns from the background. A newer catalog is checked, cached, and **applied on the next launch**, so text never changes under someone mid-screen. To apply it sooner, call `controller.applyPending()` at a moment of your choosing, or pass `applyPendingOnForeground` to the provider.
 
-`deviceLocale` reads the language from `Intl`, without a native module. iOS reports only the languages an app declares, so list yours: in Expo, `"ios": { "infoPlist": { "CFBundleLocalizations": ["az", "ru"] } }` in `app.json`. (Expo Go declares only English, so there it falls back to the source language.) For the device's full preference list, pass `expo-localization`'s `getLocales()` tags to `matchLocale`.
+`deviceLocale` reads the language from `Intl`, without a native module. iOS reports only the languages an app declares, so list yours: in Expo, `"ios": { "infoPlist": { "CFBundleLocalizations": ["az", "ru"] } }` in `app.json`. (Expo Go declares only English, so there it falls back to the source language.) For the device's full preference list, pass `expo-localization`'s `getLocales()` tags to `matchLocale`. When a language comes from your own data spelt your own way, such as `AZE` in a database, give `matchLocale` aliases: `matchLocale([stored], Localaze.supportedLocales, Localaze.sourceLocale, { aliases: { AZE: 'az', RUS: 'ru' } })`.
 
 `controller.setLocale('ru')` switches language without a restart. `useLocalazeState()` gives the locale, the release rendering (`version`), the last fetch's outcome, and whether a catalog is waiting.
 

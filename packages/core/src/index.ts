@@ -22,7 +22,7 @@ export {
   type LocalazeFetchOutcome,
   type LocalazeFetchStatus,
 } from './diagnostics';
-export { matchLocale } from './locale';
+export { createLocaleMatcher, matchLocale, type LocaleMatchOptions } from './locale';
 export { fetchTransport } from './platform/fetch-transport';
 export { localazeIsoUtc, localazeRender, type LocalazeArgs, type LocalazeDateFormatter } from './renderer';
 export { LocalazeRuntime, type LocalazePluralResolver, type LocalazeRuntimeOptions } from './runtime';

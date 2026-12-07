@@ -20,9 +20,14 @@ const tests = readdirSync(join(root, 'packages'))
   .map((file) => readFileSync(file, 'utf8'))
   .join('\n');
 
-const missing = cases.map((c) => c.id).filter((id) => !tests.includes(`it('${id}'`));
+// Cases for server runtimes (contract section 14) do not apply here: every
+// runtime in this repository serves one person on one device or page.
+const applicable = cases.filter((c) => c.applies !== 'server');
+const missing = applicable.map((c) => c.id).filter((id) => !tests.includes(`it('${id}'`));
 if (missing.length > 0) {
   console.error(`Conformance cases with no test:\n${missing.map((id) => `  - ${id}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`All ${cases.length} conformance cases have a test.`);
+console.log(
+  `All ${applicable.length} conformance cases that apply here have a test; ${cases.length - applicable.length} are for server runtimes.`,
+);

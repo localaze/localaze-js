@@ -21,7 +21,9 @@ export {
 export {
   keyValueStorage,
   LocalazeUpdatePolicy,
+  createLocaleMatcher,
   matchLocale,
+  type LocaleMatchOptions,
   noStorage,
   type LocalazeConfig,
   type LocalazeFetchOutcome,

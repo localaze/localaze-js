@@ -2,6 +2,12 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
+## Unreleased
+
+- `matchLocale` follows the contract's rule for choosing a locale (section 13): surrounding whitespace in a preferred tag is ignored, so `" ru "` takes `ru`. Every other result is unchanged.
+- Aliases map an app's own codes to languages, such as `{ AZE: 'az' }` for a value stored in a database: `matchLocale(tags, supported, fallback, { aliases })`, or `createLocaleMatcher(supported, fallback, { aliases, onDiagnostic })` to check them once and match many times. An alias whose language the release does not carry is ignored and reported through `onDiagnostic`.
+- A preferred tag that is not a string matches nothing instead of throwing.
+
 ## 0.3.0 — 2026-12-01
 
 - An update downloads the version the policy accepted (`version=` is always sent) and is refused unless the catalog that arrives carries exactly that version.
