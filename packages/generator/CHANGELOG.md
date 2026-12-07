@@ -2,6 +2,10 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
+## Unreleased
+
+- No changes of its own. Released with every Localaze SDK at one version.
+
 ## 0.3.0 — 2026-12-01
 
 - Generation fails, naming the value, when `sourceLanguage` or a manifest language does not match the platform's tag pattern `^[a-z]{2}(-[A-Za-z0-9]{2,8})*$`, or when `sourceLanguage` is not among the languages. Every catalog path is resolved and refused unless it is inside `--assets`, so no server-supplied value decides where a file is written. Plural resolver names keep only ASCII letters and digits.

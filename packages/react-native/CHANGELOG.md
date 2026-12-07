@@ -2,6 +2,10 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
+## Unreleased
+
+- Re-exports `createLocaleMatcher` and `LocaleMatchOptions` from `@localaze/core`, whose `matchLocale` now follows the contract's rule for choosing a locale (section 13) and takes aliases for an app's own language codes.
+
 ## 0.3.0 — 2026-12-01
 
 - `asyncStorage` removes a cache entry left by 0.2.1, which is no longer read now that the cache is namespaced per configuration (see `@localaze/core`). After upgrading, the first launch starts from the bundled catalog.
