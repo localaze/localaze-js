@@ -1,6 +1,6 @@
 {
   "name": "@localaze/generator",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Generates typed TypeScript translations from a published Localaze release: npx localaze-generate",
   "license": "MIT",
   "author": "Sharabiddin Ahmayev",

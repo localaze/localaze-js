@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
-## Unreleased
+## 0.4.0 — 2026-12-07
 
 - No changes of its own. Released with every Localaze SDK at one version.
 

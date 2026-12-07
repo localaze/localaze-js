@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@localaze/core": "0.3.0",
-    "@localaze/react-native": "0.3.0",
+    "@localaze/core": "0.4.0",
+    "@localaze/react-native": "0.4.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.0",
     "expo-status-bar": "~58.0.5",
@@ -14,7 +14,7 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3",
-    "@localaze/generator": "0.3.0"
+    "@localaze/generator": "0.4.0"
   },
   "scripts": {
     "start": "expo start",

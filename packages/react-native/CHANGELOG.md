@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: every Localaze SDK releases together, at the same version.
 
-## Unreleased
+## 0.4.0 — 2026-12-07
 
 - Re-exports `createLocaleMatcher` and `LocaleMatchOptions` from `@localaze/core`, whose `matchLocale` now follows the contract's rule for choosing a locale (section 13) and takes aliases for an app's own language codes.
 
