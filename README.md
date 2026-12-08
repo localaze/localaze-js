@@ -12,7 +12,7 @@ Typed, over-the-air translations for web pages, React and React Native apps. A t
 ![TypeScript 5+](https://img.shields.io/badge/typescript-5%2B-3178C6)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/over-the-air.gif" alt="A wording fix in the Localaze web app: edited, confirmed and released, and an installed app built with the SDK shows the new text moments later" width="880">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/web-app.gif" alt="A web page built with Localaze 0.4.0, in the browser beside its code and a terminal. Release 1.0.1 rewords the checkout button, and the running app shows Order for pickup. Release 2.0.0 gives order.ready a third parameter, counter: the platform marks it major, and the app refuses it and keeps working. Pulling 2.0.0 makes the call site a compile error, Property 'counter' is missing, and once the argument is passed the app shows: Sam, your flat white is ready at counter 3" width="880">
 </p>
 
 <p align="center"><a href="https://localaze.com"><b>localaze.com</b></a> · <a href="https://localaze.com/guide">Guide</a> · <a href="https://localaze.com/docs/api">REST API</a> · <a href="https://github.com/localaze">All SDKs</a></p>
@@ -49,6 +49,12 @@ claude mcp add --transport http localaze <your link>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/ai-setup.gif" alt="An AI assistant connected over MCP creates a project, adds German and Spanish, creates six keys, translates and confirms them, and releases, while the Localaze web app fills up beside it" width="880">
+</p>
+
+**Fix a word in Localaze, and installed apps update.** Edit it, confirm it and release: apps take the new wording on their next check, with no store review and no rebuild. The recording shows the web app beside a page built with the web SDK; every SDK takes updates the same way.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/over-the-air.gif" alt="A wording fix in the Localaze web app: edited, confirmed and released, and an installed app built with the SDK shows the new text moments later" width="880">
 </p>
 
 **Your compiler checks translations.** Generation fails while a translation is missing, and a mistake in a call
@@ -138,8 +144,8 @@ Without a framework, the runtime's `subscribe` says when to redraw:
 
 ```ts
 import { browserLocale, refreshWhenVisible, webConfig } from '@localaze/web';
-import az from './assets/localaze/az.json';
-import ru from './assets/localaze/ru.json';
+import az from '../assets/localaze/az.json';
+import ru from '../assets/localaze/ru.json';
 import { Localaze } from './localaze.g';
 
 const t = Localaze.forLocale(
